@@ -1,0 +1,6 @@
+{
+  "appId": "com.pay2go.app",
+  "appName": "Pay2Go",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
