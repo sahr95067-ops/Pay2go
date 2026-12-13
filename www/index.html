@@ -88,9 +88,11 @@ function live(){if(es){es.close();es=null}const t=lget('p2g_token');if(!t)return
  es=new EventSource(API+'/stream?token='+encodeURIComponent(t));
  es.onmessage=e=>{if(e.data!=='change')return;if(view==='admin')loadAdmin();else if(view==='app')refresh(true)}}
 async function refresh(force){if(!lget('p2g_token'))return;
- try{const[m,c,h]=await Promise.all([api('/me'),api('/margins'),api('/history')]);U=m.user;ph=U.phone;TX=h.items;
-  if(c.margins&&c.margins.OPS)CFG={OPS:c.margins.OPS,DTH:c.margins.DTH||DDTH};
-  if(view==='auth')view='app';if(force||!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName))render()}catch(e){}}
+ try{const m=await api('/me');U=m.user;ph=U.phone}catch(e){if(!U){toast(e.message);view='app';render()}return}
+ try{const c=await api('/margins');if(c.margins&&c.margins.OPS)CFG={OPS:c.margins.OPS,DTH:c.margins.DTH||DDTH}}catch(e){}
+ try{const h=await api('/history');TX=h.items}catch(e){}
+ if(view==='auth')view='app';
+ if(force||!document.activeElement||!/INPUT|SELECT/.test(document.activeElement.tagName))render()}
 async function boot(){isAdmin=lget('p2g_admin')==='1';db=true;
  if(lget('p2g_token')){view='app';await refresh();poll=setInterval(()=>{if(view==='app')refresh()},30000);live()}
  render()}
@@ -135,7 +137,7 @@ ${U.blocked?'<div class="otp" style="background:#fde4e4;color:#c22">Aapka accoun
 ${isAdmin?`<div class="row" style="cursor:pointer" onclick="openAdmin()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🛠️</span><b class="sp" style="font-weight:500">Admin Panel</b>›</div>`:''}
 ${[['ℹ️','About Us'],['🔒','Privacy Policy'],['📄','Terms & conditions'],['↩️','Refund Policy']].map(([e,n])=>`<div class="row" style="cursor:pointer" onclick="bill('${n}')"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">${e}</span><b class="sp" style="font-weight:500">${n}</b>›</div>`).join('')}
 <div class="row" style="cursor:pointer" onclick="logout()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🚪</span><b class="sp" style="font-weight:500">Log Out</b>›</div></div>`};
-function appScr(){if(!U)return'<main><div class="empty">Loading…</div></main>';
+function appScr(){if(!U)return'<main><div class="empty">Loading…<br><br><button class="btn o" onclick="refresh(true)">Dobara try</button> <button class="btn o" onclick="logout()">Logout</button></div></main>';
  return`<header><div>Pay2Go<i>.</i></div><span style="display:flex;gap:12px;align-items:center">${isAdmin?'<button class="mini" onclick="openAdmin()">Admin</button>':''}<span onclick="tgl()" style="cursor:pointer;font-size:20px">${dark?'☀️':'🌙'}</span></span></header><main>${pages[tab]()}</main><nav>${[['home','🏠','Home'],['margin','₹','Margin'],['fab','🔄',''],['history','🧾','History'],['settings','⚙️','Setting']].map(([k,i,l])=>k==='fab'?`<button class="fab" onclick="rc('Mobile')">${i}</button>`:`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()"><span>${i}</span>${l}</button>`).join('')}</nav>`}
 function render(keep){const r=$('#root');if(view==='auth')r.innerHTML=authScr();else r.innerHTML=appScr();
  if(keep){const e=$('#sq');if(e){e.focus();e.setSelectionRange(q.length,q.length)}}if(view==='admin')drawAdmin()}
