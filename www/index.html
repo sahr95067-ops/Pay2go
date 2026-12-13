@@ -60,7 +60,7 @@ input,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid va
 </div>
 <script>
 /* >>> Apna deployed backend URL yahan daalein <<< */
-const API=window.P2G_API||'http://localhost:3000';
+const API=window.P2G_API||'https://pay2go-backend.onrender.com';
 const DOPS={Jio:[1,'Flat'],Airtel:[1,'Flat'],VI:[3,'Upto'],'BSNL Topup':[2,'Flat'],'BSNL Combo':[2,'Flat']};
 const DDTH={'Tata Play':3.5,'Airtel Digital TV':3.5,'Dish TV':3,'Sun Direct':3};
 let db=null,isAdmin=false,ph=null,U=null,TX=[],CFG={OPS:DOPS,DTH:DDTH},view='auth',tab='home',ht='Recharge',q='',dark=false,otp=null,otpPh='',offs=[];
