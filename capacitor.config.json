@@ -1,6 +1,6 @@
 {
-  "appId": "com.pay2go.app",
-  "appName": "Pay2Go",
+  "appId": "com.rechfast.app",
+  "appName": "RechFast",
   "webDir": "www",
   "server": { "androidScheme": "https" }
 }
