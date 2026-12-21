@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f3f8;--card:#fff;--tx:#1d1b2e;--mu:#6d6a80;--pr:#5e259e;--soft:#efe9f8;--ln:#e3e0ec;--gr:#1fb35a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f4f3f8;--card:#fff;--tx:#1d1b2e;--mu:#6d6a80;--pr:#5e259e;--soft:#efe9f8;--ln:#e3e0ec;--gr:#1fb35a;box-sizing:border-box;padding-top:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));padding-bottom:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14121c;--card:#1e1b2b;--tx:#f1eff8;--mu:#a29fb5;--soft:#2b2440;--ln:#332f45}}
 :root[data-theme=dark]{--bg:#14121c;--card:#1e1b2b;--tx:#f1eff8;--mu:#a29fb5;--soft:#2b2440;--ln:#332f45}
 *{box-sizing:inherit;margin:0;font-family:Poppins,system-ui,sans-serif}
@@ -29,7 +29,7 @@ h3{font-size:17px;margin:8px 0}
 .g{color:var(--gr);font-weight:600}
 .gift{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;font-size:12px}
 .gift div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 2px}.gift em{display:block;color:var(--gr);font-style:normal;font-size:11px;font-weight:600}
-nav{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:space-around;align-items:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:space-around;align-items:center;padding:8px 4px calc(8px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
 nav button{background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 nav button span{font-size:22px}nav button.on{color:var(--pr);font-weight:600}
 nav .fab{background:var(--pr);color:#fff;width:56px;height:56px;border-radius:50%;font-size:24px;display:grid;place-items:center;margin-top:-26px;border:4px solid var(--bg)}
@@ -38,12 +38,12 @@ nav .fab{background:var(--pr);color:#fff;width:56px;height:56px;border-radius:50
 .tabs button.on{background:var(--card);color:var(--tx);font-weight:600}
 input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:16px;margin:6px 0}
 .empty{text-align:center;color:var(--mu);padding:50px 0}.empty b{display:block;color:var(--tx);font-size:18px;margin:8px 0 2px}
-.sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:5}
-.sheet.show{display:flex}.sheet>div{max-height:88vh;overflow-y:auto;background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:30}
+.sheet.show{display:flex}.sheet>div{max-height:88vh;overflow-y:auto;background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
 .sw{width:46px;height:26px;background:var(--ln);border-radius:20px;position:relative;cursor:pointer}.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--pr)}.sw.on:after{left:23px}
 #splash{position:absolute;inset:0;background:#fff;color:#5e259e;z-index:9;display:grid;place-items:center;text-align:center;font-size:38px;font-weight:700;transition:opacity .4s}
 #splash small{display:block;font-size:13px;font-weight:400;margin-top:10px;opacity:.8}
-#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:10;pointer-events:none}
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.3s;z-index:40;pointer-events:none}
 #toast.show{opacity:1}
 .ov{position:absolute;inset:0;background:var(--bg);z-index:6;display:flex;flex-direction:column}
 .ov main{padding-bottom:20px}.pill{font-size:11px;padding:3px 9px;border-radius:10px;background:var(--soft);color:var(--pr)}
@@ -51,6 +51,7 @@ input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px
 .st{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st .card b{font-size:22px;display:block}.st .card{color:var(--mu);font-size:13px}
 .mini{border:1px solid var(--pr);background:none;color:var(--pr);border-radius:14px;padding:5px 11px;font-size:12px;cursor:pointer}
 .otp{background:#fff1d6;color:#7a4a00;border-radius:12px;padding:10px 12px;font-size:13px;margin:8px 0}
+.legal{font-size:14px;line-height:1.55}.legal h4{margin:14px 0 4px;font-size:15px}.legal p,.legal li{color:var(--mu);margin:0 0 6px}.legal ul{padding-left:18px;margin:0}
 </style></head><body>
 <div id="app">
 <div id="splash"><div><img id="sl" alt="RechFast" style="width:180px;height:180px;border-radius:24px"><small>Recharge · Pay · More</small></div></div>
@@ -123,17 +124,16 @@ async function doRc(kind){const n=$('#rn').value.trim(),o=$('#ro').value,a=+$('#
  if(kind==='Mobile'&&!/^\d{10}$/.test(n))return toast('10 digit number daalein');if(!n||!(a>0))return toast('Details poori bharein');
  if(a>U.bal)return toast('Balance kam hai, Add Money karein');
  try{const j=await api('/recharge','POST',{kind,operator:o,number:n,amount:a});close();toast(j.status==='success'?'✅ Recharge safal':'⏳ Recharge pending hai');refresh()}catch(e){toast(e.message)}}
-const bill=n=>open(`<h3>${esc(n)}</h3><p style="color:var(--mu)">Is service ke liye BBPS API provider connect karna hoga. Abhi demo.</p><button class="btn" style="width:100%" onclick="close()">Theek hai</button>`);
-const GIFT=[['Flipkart',1.25],['Amazon',2],['Myntra',4.5],['Swiggy',3],['Zomato',1],['Uber',4],['Blinkit',2]];
+async function legal(k){try{const r=await fetch(API+'/legal/'+k);const j=await r.json();open(`<h3>${esc(j.title)}</h3><div class="legal">${j.html}</div><button class="btn o" style="width:100%;margin-top:12px" onclick="close()">Band karein</button>`)}catch(e){toast('Page load nahi hua, internet check karein')}}
+function deleteAsk(){open(`<h3>Account delete karein?</h3><p style="color:var(--mu);margin:6px 0 14px">Aapka profile aur login hamesha ke liye hat jayega. Delete se pehle wallet balance ₹0 hona chahiye aur koi recharge pending nahi hona chahiye. Transaction records kanooni zaroorat ke liye surakshit rakhe jaate hain.</p><button class="btn" style="width:100%;background:#c22" onclick="doDelete()">Haan, account delete karein</button>`)}
+async function doDelete(){try{await api('/me/delete','POST',{confirm:true});close();toast('Account delete ho gaya');logout()}catch(e){toast(e.message)}}
 const pages={
 home:()=>`${NOTICE.on&&NOTICE.text?`<div class="otp" style="margin:0 0 12px;font-size:14px">📢 ${esc(NOTICE.text)}</div>`:''}<div class="banner"><b>RechFast</b>Recharge · Pay · More</div>
-<div class="grid"><button onclick="rc('Mobile')"><div class="ic">📱</div>Mobile Recharge</button><button onclick="rc('DTH')"><div class="ic">📡</div>DTH/TV Recharge</button><button onclick="bill('FASTag')"><div class="ic">🚗</div>FASTag Recharge</button><button onclick="bill('Google Play')"><div class="ic">▶️</div>Google Play Voucher</button></div>
-<h3>Pay Bills</h3><div class="grid">${['📲Postpaid','💡Electricity','🗓️EMI','🛡️Insurance','🛜Broadband','🛢️LPG Booking','💧Water','➕See All'].map(x=>{const[e,...n]=[...x];return`<button onclick="bill('${n.join('')}')"><div class="ic">${e}</div>${n.join('')}</button>`}).join('')}</div>
-<div class="bal"><div><small>My Balance</small><b>${inr(U.bal)}</b></div><button class="btn w" onclick="money()">Add</button></div>
-<h3>Gift Zone</h3><div class="gift">${GIFT.map(([n,o])=>`<div onclick="bill('${n} voucher')">🎁<br>${n}<em>${o}% Off</em></div>`).join('')}</div>`,
+<div class="grid" style="grid-template-columns:repeat(2,1fr);max-width:320px;margin-left:auto;margin-right:auto"><button onclick="rc('Mobile')"><div class="ic">📱</div>Mobile Recharge</button><button onclick="rc('DTH')"><div class="ic">📡</div>DTH/TV Recharge</button></div>
+<div class="bal"><div><small>My Balance</small><b>${inr(U.bal)}</b></div><button class="btn w" onclick="money()">Add</button></div>`,
 margin:()=>`<h3 style="font-size:24px">Margin</h3><b>Prepaid</b><div class="card" style="margin:8px 0 18px">${Object.entries(CFG.OPS).map(([n,[m,t]])=>`<div class="row"><div class="sp"><b>${esc(n)}</b><div class="g" style="font-size:14px">${esc(t)} Margin</div></div><span class="g" style="font-size:18px">${(+m).toFixed(1)}%</span></div>`).join('')}</div><b>DTH</b><div class="card" style="margin-top:8px">${Object.entries(CFG.DTH).map(([n,m])=>`<div class="row"><div class="sp"><b>${esc(n)}</b><div class="g" style="font-size:14px">Upto Margin</div></div><span class="g" style="font-size:18px">${(+m).toFixed(1)}%</span></div>`).join('')}</div>`,
 history:()=>{const L=TX.filter(h=>(ht==='Recharge'?h.kind==='Recharge':ht==='Deposit'?h.kind==='Deposit':ht==='Ledger'?true:false)&&(!q||(h.desc+h.ts).toLowerCase().includes(q.toLowerCase())));
- return`<h3 style="font-size:24px">History</h3><input id="sq" value="${esc(q)}" placeholder="Search by number/order id" oninput="q=this.value;render(1)"><div class="tabs">${['Deposit','Recharge','Referral','Ledger'].map(t=>`<button class="${t===ht?'on':''}" onclick="ht='${t}';render()">${t}</button>`).join('')}</div>`+
+ return`<h3 style="font-size:24px">History</h3><input id="sq" value="${esc(q)}" placeholder="Search by number/order id" oninput="q=this.value;render(1)"><div class="tabs">${['Deposit','Recharge','Ledger'].map(t=>`<button class="${t===ht?'on':''}" onclick="ht='${t}';render()">${t}</button>`).join('')}</div>`+
  (L.length?`<div class="card">${L.map(h=>`<div class="row"><div class="sp"><b>${esc(h.desc)}</b>${h.status&&h.status!=='success'?` <span class="pill ${h.status==='failed'?'r':'o'}">${esc(h.status)}</span>`:''}<div style="color:var(--mu);font-size:12px">${fmt(h.t)}</div></div><div style="text-align:right"><b>${inr(h.amt)}</b>${h.profit?`<div class="g" style="font-size:12px">+${inr(h.profit)}</div>`:''}</div></div>`).join('')}</div>`:`<div class="empty">🛍️<b>No Transaction found</b>Sorry, there is no data to display</div>`)},
 settings:()=>`<div class="banner" style="text-align:center;font-size:30px;font-weight:700;padding:30px">RechFast.</div>
 <div class="card row" style="margin-top:-10px"><div class="ic" style="width:60px;background:var(--pr);color:#fff;border-radius:50%;margin:0">${esc(U.name[0]||'U')}</div><div class="sp"><b>${esc(U.name.toUpperCase())}</b><div style="color:var(--mu);font-size:14px">+91 ${esc(U.phone)}</div></div></div>
@@ -142,7 +142,8 @@ ${U.blocked?'<div class="otp" style="background:#fde4e4;color:#c22">Aapka accoun
 <div class="card row" style="justify-content:space-around"><div style="text-align:center"><b>${inr(U.sale)}</b><div style="color:var(--mu);font-size:13px">Sale</div></div><div style="text-align:center"><b>${inr(U.profit)}</b><div style="color:var(--mu);font-size:13px">Profit</div></div></div>
 <h3>Others</h3><div class="card"><div class="row"><div class="sp"><b>Dark Mode</b></div><div class="sw ${dark?'on':''}" onclick="tgl()"></div></div>
 ${isDist?`<div class="row" style="cursor:pointer" onclick="openDist()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🏪</span><b class="sp" style="font-weight:500">Distributor Panel</b>›</div>`:''}${isAdmin?`<div class="row" style="cursor:pointer" onclick="openAdmin()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🛠️</span><b class="sp" style="font-weight:500">Admin Panel</b>›</div>`:''}
-${[['ℹ️','About Us'],['🔒','Privacy Policy'],['📄','Terms & conditions'],['↩️','Refund Policy']].map(([e,n])=>`<div class="row" style="cursor:pointer" onclick="bill('${n}')"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">${e}</span><b class="sp" style="font-weight:500">${n}</b>›</div>`).join('')}
+${[['ℹ️','About Us','about'],['🔒','Privacy Policy','privacy'],['📄','Terms & Conditions','terms'],['↩️','Refund Policy','refund'],['🎧','Help & Support','support']].map(([e,n,k])=>`<div class="row" style="cursor:pointer" onclick="legal('${k}')"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">${e}</span><b class="sp" style="font-weight:500">${n}</b>›</div>`).join('')}
+<div class="row" style="cursor:pointer" onclick="deleteAsk()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🗑️</span><b class="sp" style="font-weight:500">Delete Account</b>›</div>
 <div class="row" style="cursor:pointer" onclick="logout()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🚪</span><b class="sp" style="font-weight:500">Log Out</b>›</div></div>`};
 function appScr(){if(!U)return'<main><div class="empty">Loading…<br><br><button class="btn o" onclick="refresh(true)">Dobara try</button> <button class="btn o" onclick="logout()">Logout</button></div></main>';
  return`<header><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO}" style="width:34px;height:34px;border-radius:9px" alt="">RechFast<i>.</i></div><span style="display:flex;gap:12px;align-items:center">${isDist?'<button class="mini" onclick="openDist()">Distributor</button>':''}${isAdmin?'<button class="mini" onclick="openAdmin()">Admin</button>':''}<span onclick="tgl()" style="cursor:pointer;font-size:20px">${dark?'☀️':'🌙'}</span></span></header><main>${pages[tab]()}</main><nav>${[['home','🏠','Home'],['margin','₹','Margin'],['fab','🔄',''],['history','🧾','History'],['settings','⚙️','Setting']].map(([k,i,l])=>k==='fab'?`<button class="fab" onclick="rc('Mobile')">${i}</button>`:`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()"><span>${i}</span>${l}</button>`).join('')}</nav>`}
