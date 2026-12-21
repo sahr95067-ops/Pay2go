@@ -2,5 +2,6 @@
   "appId": "com.rechfast.app",
   "appName": "RechFast",
   "webDir": "www",
-  "server": { "androidScheme": "https" }
+  "server": { "androidScheme": "https" },
+  "plugins": { "SystemBars": { "insetsHandling": "css" } }
 }
