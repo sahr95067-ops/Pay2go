@@ -138,7 +138,7 @@ async function reloadApp(){if(reloading)return;reloading=true;render();const t0=
  setTimeout(()=>{reloading=false;render();toast('Refresh ho gaya')},Math.max(0,700-(Date.now()-t0)))}
 function placeOrder(body,done){askPin(async pin=>{const j=await api('/recharge','POST',{...body,pin});close();done(j);refresh()})}
 function askPin(cb){PINCB=cb;PINBUSY=false;U.hasPin?pinSheet():pinSetSheet(true)}
-function pinSheet(){open(`<h3>🔒 PIN daalein</h3><p style="color:var(--mu);margin:4px 0 12px">Recharge confirm karne ke liye apna 4 digit PIN daalein</p><input id="pn" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" oninput="pinClean(this);if(this.value.length===4)pinOk()"><button class="btn" id="pgo" style="width:100%;margin-top:12px" onclick="pinOk()">Confirm</button><div style="text-align:center;margin-top:14px"><a style="color:var(--pr);font-weight:600;cursor:pointer" onclick="pinForgot()">PIN bhool gaye?</a></div>`);setTimeout(()=>{const e=$('#pn');if(e)e.focus()},200)}
+function pinSheet(){open(`<h3>🔒 PIN daalein</h3><p style="color:var(--mu);margin:4px 0 12px">Recharge confirm karne ke liye apna 4 digit PIN daalein</p><input id="pn" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" oninput="pinClean(this)"><button class="btn" id="pgo" style="width:100%;margin-top:12px" onclick="pinOk()">Confirm</button><div style="text-align:center;margin-top:14px"><a style="color:var(--pr);font-weight:600;cursor:pointer" onclick="pinForgot()">PIN bhool gaye?</a></div>`);setTimeout(()=>{const e=$('#pn');if(e)e.focus()},200)}
 async function pinOk(){if(PINBUSY)return;const e=$('#pn'),pin=e?e.value:'';if(!/^\d{4}$/.test(pin))return toast('4 digit PIN daalein');
  PINBUSY=true;const b=$('#pgo');if(b){b.disabled=true;b.textContent='Please wait…'}
  try{await PINCB(pin)}catch(er){
@@ -256,11 +256,12 @@ function closeMrc(){const o=$('#mrc');if(o)o.remove();view='app';refresh();rende
 function mrcBack(){if(R.step===2){R.step=1;drawMrc(1)}else closeMrc()}
 function guessOp(n){const t=TX.find(x=>x.kind==='Recharge'&&x.number===n);return t&&CFG.OPS[t.operator]?t.operator:null}
 function recents(){const seen={},out=[];for(const t of TX){if(t.kind!=='Recharge'||t.type==='DTH'||!t.number||seen[t.number])continue;seen[t.number]=1;out.push(t);if(out.length>=5)break}return out}
-function mrcNum(v){R.num=v.replace(/\D/g,'').slice(0,10);if(R.num.length===10){const g=guessOp(R.num);if(g){R.op=g;const s=$('#mo1');if(s)s.value=g}}}
+function mrcNum(v){R.num=v.replace(/\D/g,'').slice(0,10);if(R.num.length===10){const g=guessOp(R.num);if(g){R.op=g;const s=$('#mo1');if(s)s.value=g}
+ if(/^[6-9]\d{9}$/.test(R.num)&&R.lookup&&!R.manual&&(!R.pre||R.pre.num!==R.num))R.pre={num:R.num,p:api('/plan-lookup','POST',{number:R.num,operator:''}).catch(()=>null)}}}
 function mrcPick(n,op){R.num=n;const g=op&&CFG.OPS[op]?op:guessOp(n);if(g)R.op=g;drawMrc(1)}
 async function mrcPlans(){if(!/^[6-9]\d{9}$/.test(R.num))return toast('Sahi 10 digit number daalein');
  R.step=2;R.loading=true;R.plans=[];R.circle='';R.cat='';drawMrc(1);
- try{const j=await api('/plan-lookup','POST',{number:R.num,operator:(R.lookup&&!R.manual)?'':R.op});R.op=j.operator;R.circle=j.circle||'';R.plans=j.plans||[];R.loading=false;drawMrc(1)}
+ try{let j=null;if(R.lookup&&!R.manual&&R.pre&&R.pre.num===R.num)j=await R.pre.p;if(!j)j=await api('/plan-lookup','POST',{number:R.num,operator:(R.lookup&&!R.manual)?'':R.op});R.op=j.operator;R.circle=j.circle||'';R.plans=j.plans||[];R.loading=false;drawMrc(1)}
  catch(e){R.loading=false;R.step=1;if(R.lookup)R.manual=true;drawMrc(1);toast(e.message)}}
 function drawMrc(keep){const o=$('#mrc');if(!o)return;const ae=document.activeElement;if(!keep&&ae&&/INPUT|SELECT/.test(ae.tagName)&&ae.closest('#mrc'))return;
  const head=`<div style="display:flex;align-items:center;gap:12px;padding:14px 16px"><button class="mini" style="padding:8px 14px" onclick="mrcBack()">←</button><b style="font-size:20px">Mobile Recharge</b></div>`;let c='';
