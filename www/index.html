@@ -36,6 +36,8 @@ nav .fab{background:var(--pr);color:#fff;width:56px;height:56px;border-radius:50
 .tabs{display:flex;background:var(--soft);border-radius:14px;padding:5px;gap:4px;overflow-x:auto;margin:12px 0}
 .tabs button{flex:1;border:0;background:none;color:var(--mu);padding:10px 14px;border-radius:10px;font-size:14px;white-space:nowrap}
 .tabs button.on{background:var(--card);color:var(--tx);font-weight:600}
+.pin{text-align:center;font-size:26px;letter-spacing:12px;font-weight:700}
+.spin{animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:16px;margin:6px 0}
 .empty{text-align:center;color:var(--mu);padding:50px 0}.empty b{display:block;color:var(--tx);font-size:18px;margin:8px 0 2px}
 .sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:30}
@@ -85,7 +87,7 @@ async function api(path,method='GET',body){
  const h={'Content-Type':'application/json'};const t=lget('p2g_token');if(t)h.Authorization='Bearer '+t;
  let r;try{r=await fetch(API+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error('Server se connect nahi hua')}
  const j=await r.json().catch(()=>({}));if(r.status===401&&t){logout();throw new Error('Dobara login karein')}
- if(!j.ok)throw new Error(j.error||'Error');return j}
+ if(!j.ok){const er=new Error(j.error||'Error');er.pinErr=!!j.pinErr;er.needPin=!!j.needPin;throw er}return j}
 const fmt=t=>new Date(t).toLocaleString('en-IN');
 let poll=null,es=null;
 function live(){if(es){es.close();es=null}const t=lget('p2g_token');if(!t)return;
@@ -127,7 +129,37 @@ function rc(kind){if(U.blocked)return toast('Account blocked hai');if(kind==='Mo
 async function doRc(kind){const n=$('#rn').value.trim(),o=$('#ro').value,a=+$('#ra').value;
  if(kind==='Mobile'&&!/^\d{10}$/.test(n))return toast('10 digit number daalein');if(!n||!(a>0))return toast('Details poori bharein');
  if(a>U.bal)return toast('Balance kam hai, Add Money karein');
- try{const j=await api('/recharge','POST',{kind,operator:o,number:n,amount:a});close();toast(j.status==='success'?'✅ Recharge safal':'⏳ Recharge pending hai');refresh()}catch(e){toast(e.message)}}
+ placeOrder({kind,operator:o,number:n,amount:a},j=>toast(j.status==='success'?'✅ Recharge safal':'⏳ Recharge pending hai'))}
+/* ---------- Transaction PIN + reload ---------- */
+let PINCB=null,PINBUSY=false,reloading=false;
+function pinClean(el,n){el.value=el.value.replace(/\D/g,'').slice(0,n||4)}
+const pinIn=(id,ph)=>`<input id="${id}" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${ph||'••••'}" oninput="pinClean(this)">`;
+async function reloadApp(){if(reloading)return;reloading=true;render();const t0=Date.now();await refresh(true);
+ setTimeout(()=>{reloading=false;render();toast('Refresh ho gaya')},Math.max(0,700-(Date.now()-t0)))}
+function placeOrder(body,done){askPin(async pin=>{const j=await api('/recharge','POST',{...body,pin});close();done(j);refresh()})}
+function askPin(cb){PINCB=cb;PINBUSY=false;U.hasPin?pinSheet():pinSetSheet(true)}
+function pinSheet(){open(`<h3>🔒 PIN daalein</h3><p style="color:var(--mu);margin:4px 0 12px">Recharge confirm karne ke liye apna 4 digit PIN daalein</p><input id="pn" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" oninput="pinClean(this);if(this.value.length===4)pinOk()"><button class="btn" id="pgo" style="width:100%;margin-top:12px" onclick="pinOk()">Confirm</button><div style="text-align:center;margin-top:14px"><a style="color:var(--pr);font-weight:600;cursor:pointer" onclick="pinForgot()">PIN bhool gaye?</a></div>`);setTimeout(()=>{const e=$('#pn');if(e)e.focus()},200)}
+async function pinOk(){if(PINBUSY)return;const e=$('#pn'),pin=e?e.value:'';if(!/^\d{4}$/.test(pin))return toast('4 digit PIN daalein');
+ PINBUSY=true;const b=$('#pgo');if(b){b.disabled=true;b.textContent='Please wait…'}
+ try{await PINCB(pin)}catch(er){
+  if(er.needPin){U.hasPin=false;PINBUSY=false;return pinSetSheet(true)}
+  if(er.pinErr){toast(er.message);PINBUSY=false;const e2=$('#pn');if(e2){e2.value='';e2.focus()}const b2=$('#pgo');if(b2){b2.disabled=false;b2.textContent='Confirm'}return}
+  close();toast(er.message)}
+ PINBUSY=false}
+function pinSetSheet(cont){open(`<h3>🔒 Apna PIN banayein</h3><p style="color:var(--mu);margin:4px 0 12px">Har recharge se pehle ye 4 digit PIN poochha jayega. Ise kisi ko na batayein.</p>${pinIn('pn','Naya PIN')}${pinIn('pn2','PIN dobara')}<button class="btn" style="width:100%;margin-top:12px" onclick="pinSave(${cont?1:0})">PIN save karein</button>`)}
+async function pinSave(cont){if(PINBUSY)return;const a=$('#pn').value,b=$('#pn2').value;if(!/^\d{4}$/.test(a))return toast('4 digit PIN daalein');if(a!==b)return toast('Dono PIN same hone chahiye');
+ PINBUSY=true;
+ try{await api('/pin/set','POST',{pin:a});U.hasPin=true;saveCache();
+  if(cont&&PINCB){try{await PINCB(a)}catch(er){close();toast(er.message)}}else{close();toast('PIN set ho gaya');render()}}catch(e){toast(e.message)}
+ PINBUSY=false}
+function pinMenu(){if(!U.hasPin)return pinSetSheet(false);PINCB=null;open(`<h3>Transaction PIN</h3><button class="btn" style="width:100%;margin-top:10px" onclick="pinChangeSheet()">PIN change karein</button><button class="btn o" style="width:100%;margin-top:10px" onclick="pinForgot()">PIN bhool gaye? Reset karein</button>`)}
+function pinChangeSheet(){open(`<h3>PIN change karein</h3>${pinIn('po','Purana PIN')}${pinIn('pn','Naya PIN')}${pinIn('pn2','Naya PIN dobara')}<button class="btn" style="width:100%;margin-top:12px" onclick="pinChange()">Change karein</button>`)}
+async function pinChange(){const o=$('#po').value,a=$('#pn').value,b=$('#pn2').value;if(![o,a,b].every(x=>/^\d{4}$/.test(x)))return toast('Teeno jagah 4 digit PIN daalein');if(a!==b)return toast('Naya PIN dono jagah same hona chahiye');
+ try{await api('/pin/change','POST',{oldPin:o,pin:a});close();toast('PIN badal gaya')}catch(e){toast(e.message)}}
+async function pinForgot(){try{await api('/pin/forgot','POST')}catch(e){return toast(e.message)}
+ open(`<h3>PIN reset karein</h3><p style="color:var(--mu);margin:4px 0 12px">+91 ${esc(U.phone)} par OTP bheja gaya hai.</p><input id="po" inputmode="numeric" maxlength="6" placeholder="OTP" autocomplete="one-time-code" oninput="pinClean(this,6)">${pinIn('pn','Naya PIN')}${pinIn('pn2','Naya PIN dobara')}<button class="btn" style="width:100%;margin-top:12px" onclick="pinReset()">PIN reset karein</button>`)}
+async function pinReset(){const o=$('#po').value,a=$('#pn').value,b=$('#pn2').value;if(o.length<4)return toast('OTP daalein');if(!/^\d{4}$/.test(a))return toast('Naya 4 digit PIN daalein');if(a!==b)return toast('Naya PIN dono jagah same hona chahiye');
+ try{await api('/pin/reset','POST',{otp:o,pin:a});U.hasPin=true;close();toast('PIN reset ho gaya. Ab recharge kar sakte hain')}catch(e){toast(e.message)}}
 async function legal(k){try{const r=await fetch(API+'/legal/'+k);const j=await r.json();open(`<h3>${esc(j.title)}</h3><div class="legal">${j.html}</div><button class="btn o" style="width:100%;margin-top:12px" onclick="close()">Band karein</button>`)}catch(e){toast('Page load nahi hua, internet check karein')}}
 function deleteAsk(){open(`<h3>Account delete karein?</h3><p style="color:var(--mu);margin:6px 0 14px">Aapka profile aur login hamesha ke liye hat jayega. Delete se pehle wallet balance ₹0 hona chahiye aur koi recharge pending nahi hona chahiye. Transaction records kanooni zaroorat ke liye surakshit rakhe jaate hain.</p><button class="btn" style="width:100%;background:#c22" onclick="doDelete()">Haan, account delete karein</button>`)}
 async function doDelete(){try{await api('/me/delete','POST',{confirm:true});close();toast('Account delete ho gaya');logout()}catch(e){toast(e.message)}}
@@ -150,10 +182,11 @@ ${U.blocked?'<div class="otp" style="background:#fde4e4;color:#c22">Aapka accoun
 <h3>Others</h3><div class="card"><div class="row"><div class="sp"><b>Dark Mode</b></div><div class="sw ${dark?'on':''}" onclick="tgl()"></div></div>
 ${isDist?`<div class="row" style="cursor:pointer" onclick="openDist()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🏪</span><b class="sp" style="font-weight:500">Distributor Panel</b>›</div>`:''}${isAdmin?`<div class="row" style="cursor:pointer" onclick="openAdmin()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🛠️</span><b class="sp" style="font-weight:500">Admin Panel</b>›</div>`:''}
 ${[['ℹ️','About Us','about'],['🔒','Privacy Policy','privacy'],['📄','Terms & Conditions','terms'],['↩️','Refund Policy','refund'],['🎧','Help & Support','support']].map(([e,n,k])=>`<div class="row" style="cursor:pointer" onclick="legal('${k}')"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">${e}</span><b class="sp" style="font-weight:500">${n}</b>›</div>`).join('')}
+<div class="row" style="cursor:pointer" onclick="pinMenu()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🔑</span><b class="sp" style="font-weight:500">Transaction PIN${U.hasPin?'':' <span class="pill o">Set karein</span>'}</b>›</div>
 <div class="row" style="cursor:pointer" onclick="deleteAsk()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🗑️</span><b class="sp" style="font-weight:500">Delete Account</b>›</div>
 <div class="row" style="cursor:pointer" onclick="logout()"><span class="ic" style="width:42px;margin:0;font-size:18px;border-radius:12px">🚪</span><b class="sp" style="font-weight:500">Log Out</b>›</div></div>`};
 function appScr(){if(!U)return'<main><div class="empty">Loading…<br><br><button class="btn o" onclick="refresh(true)">Dobara try</button> <button class="btn o" onclick="logout()">Logout</button></div></main>';
- return`<header><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO}" style="width:34px;height:34px;border-radius:9px" alt="">RechFast<i>.</i></div><span style="display:flex;gap:12px;align-items:center">${isDist?'<button class="mini" onclick="openDist()">Distributor</button>':''}${isAdmin?'<button class="mini" onclick="openAdmin()">Admin</button>':''}<span onclick="tgl()" style="cursor:pointer;font-size:20px">${dark?'☀️':'🌙'}</span></span></header><main>${pages[tab]()}</main><nav>${[['home','🏠','Home'],['margin','₹','Margin'],['fab','🔄',''],['history','🧾','History'],['settings','⚙️','Setting']].map(([k,i,l])=>k==='fab'?`<button class="fab" onclick="rc('Mobile')">${i}</button>`:`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()"><span>${i}</span>${l}</button>`).join('')}</nav>`}
+ return`<header><div style="display:flex;align-items:center;gap:8px"><img src="${LOGO}" style="width:34px;height:34px;border-radius:9px" alt="">RechFast<i>.</i></div><span style="display:flex;gap:12px;align-items:center">${isDist?'<button class="mini" onclick="openDist()">Distributor</button>':''}${isAdmin?'<button class="mini" onclick="openAdmin()">Admin</button>':''}<span onclick="tgl()" style="cursor:pointer;font-size:20px">${dark?'☀️':'🌙'}</span></span></header><main>${pages[tab]()}</main><nav>${[['home','🏠','Home'],['margin','₹','Margin'],['fab','🔄',''],['history','🧾','History'],['settings','⚙️','Setting']].map(([k,i,l])=>k==='fab'?`<button class="fab" onclick="reloadApp()" aria-label="Refresh"><span class="${reloading?'spin':''}" style="display:inline-block">${i}</span></button>`:`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()"><span>${i}</span>${l}</button>`).join('')}</nav>`}
 function render(keep){const r=$('#root');if(view==='auth')r.innerHTML=authScr();else r.innerHTML=appScr();
  if(keep){const e=$('#sq');if(e){e.focus();e.setSelectionRange(q.length,q.length)}}if(view==='admin')drawAdmin();if(view==='dist')drawDist()}
 /* ---------- admin ---------- */
@@ -242,7 +275,7 @@ function mrcCustom(){const a=+$('#ca').value;if(!(a>0))return toast('Sahi amount
 function mrcPlan(i){const p=R.plans[i];mrcAsk(p.amount,[p.validity,p.data].filter(Boolean).join(' · '))}
 function mrcAsk(a,info){open(`<h3>Recharge confirm karein</h3><div class="row"><b class="sp">Number</b>${esc(R.num)}</div><div class="row"><b class="sp">Operator</b>${esc(R.op)}</div>${info?`<div class="row"><b class="sp">Plan</b>${esc(info)}</div>`:''}<div class="row"><b class="sp">Amount</b><b>${inr(a)}</b></div><div class="row"><b class="sp">Wallet balance</b>${inr(U.bal)}</div><button class="btn" style="width:100%;margin-top:12px" onclick="mrcGo(${a})">Recharge ${inr(a)}</button>`)}
 async function mrcGo(a){if(a>U.bal)return toast('Balance kam hai, Add Money karein');
- try{const j=await api('/recharge','POST',{kind:'Mobile',operator:R.op,number:R.num,amount:a});close();closeMrc();toast(j.status==='success'?'✅ Recharge safal':'⏳ Recharge pending hai')}catch(e){toast(e.message)}}
+ placeOrder({kind:'Mobile',operator:R.op,number:R.num,amount:a},j=>{closeMrc();toast(j.status==='success'?'✅ Recharge safal':'⏳ Recharge pending hai')})}
 
 /* ---------- services: FASTag, bills, vouchers ---------- */
 let S={key:'',biller:'',id:'',amt:'',fetched:null,fetchedFor:'',busy:false};
@@ -255,7 +288,7 @@ async function svcFetch(){const id=S.id.trim();if(id.length<3)return toast('Pehl
 function svcAsk(){const s=SVC.find(x=>x.key===S.key),id=S.id.trim();if(!S.biller)return toast('Provider chunein');if(id.length<3)return toast(s.idLabel+' daalein');const a=(S.fetched&&S.fetchedFor===id)?S.fetched.amount:+S.amt;if(!(a>0))return toast('Sahi amount daalein');
  open(`<h3>Confirm karein</h3><div class="row"><b class="sp">Service</b>${esc(s.label)}</div><div class="row"><b class="sp">Provider</b>${esc(S.biller)}</div><div class="row"><b class="sp">${esc(s.idLabel)}</b>${esc(id)}</div><div class="row"><b class="sp">Amount</b><b>${inr(a)}</b></div><div class="row"><b class="sp">Wallet balance</b>${inr(U.bal)}</div><button class="btn" style="width:100%;margin-top:12px" onclick="svcGo(${a})">Pay ${inr(a)}</button>`)}
 async function svcGo(a){if(a>U.bal)return toast('Balance kam hai, Add Money karein');
- try{const j=await api('/recharge','POST',{kind:S.key,operator:S.biller,number:S.id.trim(),amount:a});close();closeSvc();toast(j.status==='success'?'✅ Payment safal':'⏳ Order process mein hai')}catch(e){toast(e.message)}}
+ placeOrder({kind:S.key,operator:S.biller,number:S.id.trim(),amount:a},j=>{closeSvc();toast(j.status==='success'?'✅ Payment safal':'⏳ Order process mein hai')})}
 /* ---------- admin: services on/off, providers, margins ---------- */
 function svcAdminView(){return`<div class="otp">Jo service band hogi wo users ko Home par nahi dikhegi. Providers aur margin Edit se badlein.</div><div class="card">${A.svcs.map(s=>`<div class="row"><span style="font-size:22px">${s.icon}</span><div class="sp"><b>${esc(s.label)}</b><div style="color:var(--mu);font-size:12px">${s.billers.length} providers</div></div><button class="mini" onclick="svcEdit('${s.key}')">Edit</button><div class="sw ${s.on?'on':''}" onclick="svcTog('${s.key}',${!s.on})"></div></div>`).join('')||'<div class="empty">Load ho raha hai…</div>'}</div>`}
 async function svcTog(k,on){try{await api('/admin/services','PUT',{items:{[k]:{on}}});A.svcs.find(x=>x.key===k).on=on;drawAdmin(1);toast(on?'Service chalu':'Service band')}catch(e){toast(e.message)}}
